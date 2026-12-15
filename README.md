@@ -1,18 +1,16 @@
 # 2026 In Review
 
-A five-chapter personal story built with TanStack Start and React.
+A mobile-first, full-screen story built with TanStack Start and React. Tap or swipe to navigate, or use the on-screen controls and arrow keys.
 
 ## Run locally
 
 Use Node.js 22.12 or newer.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-For a production build, run `npm run build`. The prerendered homepage and its browser assets are generated in `dist/client`.
+Run `npm run build` to generate the prerendered homepage in `dist/client`.
 
-## Add the convocation photograph
-
-Place one image at `src/assets/convocation.jpg` and rebuild. The `.jpeg`, `.png`, and `.webp` extensions also work. The Academic Excellence chapter displays a dedicated placeholder until a photo is present. Chapter copy and milestones are in `src/story.ts`.
+The convocation portrait is in `src/assets/convocation.jpg`. Story scenes are in `src/scenes.ts`, with chapter copy in `src/story.ts`.

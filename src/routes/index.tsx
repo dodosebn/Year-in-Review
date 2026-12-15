@@ -1,117 +1,107 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
-import { chapters, stops } from '../story'
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
+import { acts, scenes } from '../scenes'
+import convocation from '../assets/convocation.jpg?url'
 
 export const Route = createFileRoute('/')({ component: Review })
 
-function Counter({ value, decimals, label, active }: { value: number; decimals: number; label: string; active: boolean }) {
-  const [display, setDisplay] = useState(value)
+function Counter({ value, decimals = 0 }: { value: number; decimals?: number }) {
+  const number = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (!active || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let frame: number
+    const element = number.current
+    if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const start = performance.now()
-    function count(now: number) {
-      const progress = Math.min((now - start) / 900, 1)
-      setDisplay(value * (1 - (1 - progress) ** 3))
-      if (progress < 1) frame = requestAnimationFrame(count)
+    let frame: number
+    function tick(now: number) {
+      const progress = Math.min((now - start) / 600, 1)
+      element!.textContent = (value * (1 - (1 - progress) ** 3)).toFixed(decimals)
+      if (progress < 1) frame = requestAnimationFrame(tick)
     }
-    frame = requestAnimationFrame(count)
+    element.textContent = (0).toFixed(decimals)
+    frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [active, value])
-  return <div className="stat"><strong aria-hidden="true">{display.toFixed(decimals)}</strong><span className="sr-only">{value.toFixed(decimals)} </span><span>{label}</span></div>
+  }, [value, decimals])
+  return <strong className="number" ref={number} aria-hidden="true">{value.toFixed(decimals)}</strong>
 }
 
-function Sculpture() {
-  return <div className="art" aria-hidden="true">
-    <div className="glow" />
-    <div className="orbit">
-      {Array.from({ length: 10 }, (_, index) => <i key={index} style={{ '--ring': index } as CSSProperties} />)}
-    </div>
-    <span className="spark one">✦</span><span className="spark two">✧</span>
-  </div>
-}
-
-const [convocationPhoto] = Object.values(import.meta.glob<string>('../assets/convocation.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }))
-
-function Portrait() {
-  return <figure className="portrait">
-    <div className="portrait-window">
-      {convocationPhoto ? <img src={convocationPhoto} alt="My convocation portrait" loading="lazy" /> : <span aria-hidden="true">✦</span>}
-    </div>
-    <figcaption>{convocationPhoto ? 'My convocation' : 'Space for my convocation portrait'}</figcaption>
-  </figure>
-}
+const last = scenes.length - 1
 
 function Review() {
-  const [active, setActive] = useState('intro')
-  const main = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        setActive(entry.target.id)
-        entry.target.classList.add('seen')
-      }
-    }, { rootMargin: '-42% 0px -42% 0px' })
-    main.current?.querySelectorAll('section').forEach(section => observer.observe(section))
-    return () => observer.disconnect()
-  }, [])
+  const [position, setPosition] = useState({ index: 0, direction: 1 })
+  const gesture = useRef<{ id: number; x: number; y: number } | null>(null)
+  const { index, direction } = position
+  const scene = scenes[index]
 
-  return <>
-    <a className="skip" href="#intro">Skip to story</a>
-    <header className="topbar">
-      <a className="brand" href="#intro"><span>✳</span> 2026 IN REVIEW</a>
-      <nav aria-label="Story chapters" className="chapter-nav">
-        {stops.map(stop => <a key={stop.id} href={ '#' + stop.id } aria-current={active === stop.id ? 'location' : undefined} title={stop.nav}><span className="sr-only">{stop.nav}</span></a>)}
-      </nav>
-      <details className="index">
-        <summary>Chapters</summary>
-        <ul>{stops.map(stop => <li key={stop.id}><a href={'#' + stop.id} onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>{stop.nav}</a></li>)}</ul>
-      </details>
+  function move(step: number) {
+    setPosition(current => {
+      const next = current.index === last && step > 0 ? 0 : Math.max(0, current.index + step)
+      return next === current.index ? current : { index: next, direction: step }
+    })
+  }
+
+  function onKey(event: KeyboardEvent<HTMLElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLButtonElement) return
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(event.key)) {
+      event.preventDefault()
+      move(1)
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+      event.preventDefault()
+      move(-1)
+    }
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLElement>) {
+    if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest('button')) return
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLElement>) {
+    const start = gesture.current
+    gesture.current = null
+    if (!start || start.id !== event.pointerId) return
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+      move(dx < 0 ? 1 : -1)
+    } else if (Math.abs(dx) < 14 && Math.abs(dy) < 14) {
+      const bounds = event.currentTarget.getBoundingClientRect()
+      move(index === 0 || event.clientX > bounds.left + bounds.width * 0.32 ? 1 : -1)
+    }
+  }
+
+  return <main className="story" data-act={scene.act} tabIndex={0} aria-label="2026 Year in Review"
+    onKeyDown={onKey} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
+    onPointerCancel={() => { gesture.current = null }}>
+    <header className="hud">
+      <div className="progress" aria-hidden="true">
+        {acts.map((act, chapter) => {
+          const fraction = chapter < scene.chapter ? 1 : chapter === scene.chapter ? (scene.beat + 1) / act.moments.length : 0
+          return <span key={act.id} style={{ '--fill': fraction } as CSSProperties}><i /></span>
+        })}
+      </div>
+      <div className="chapter-label"><span>{scene.label}</span><span>{index + 1} / {scenes.length}</span></div>
     </header>
-    <main ref={main}>
-      <section id="intro" className="scene opening seen" data-current={active === "intro" || undefined} aria-labelledby="intro-title">
-        <div className="layout">
-          <div className="copy">
-            <p className="eyebrow">MY YEAR IN REVIEW</p>
-            <h1 id="intro-title">A year of<br /><em>becoming.</em></h1>
-            <p className="intro-line">Growth, grace, impact &amp; becoming.</p>
-            <a className="action" href="#academic">Begin the story</a>
-          </div>
-          <Sculpture />
-        </div>
-        <div className="section-footer"><span>2026</span><span>Five chapters, one year</span></div>
-      </section>
-      {chapters.map((chapter, index) => <section key={chapter.id} id={chapter.id} className="scene chapter" data-current={active === chapter.id || undefined} aria-labelledby={chapter.id + '-title'}>
-        <div className="layout">
-          <div className="copy">
-            <p className="eyebrow">CHAPTER {String(index + 1).padStart(2, '0')}</p>
-            <h2 id={chapter.id + '-title'}>{chapter.title}</h2>
-            <p className="tagline">{chapter.line}</p>
-            <ul className="notes">{chapter.notes.map(note => <li key={note}>{note}</li>)}</ul>
-            <a className="action" href={'#' + stops[index + 2].id}>{index === chapters.length - 1 ? 'Closing reflection' : 'Next chapter'}</a>
-          </div>
-          <div className="chapter-art">
-            <Sculpture />
-            {chapter.id === 'academic' && <Portrait />}
-            {chapter.stats.length > 0 && <div className="stats">{chapter.stats.map(stat => <Counter key={stat.label} {...stat} active={active === chapter.id} />)}</div>}
-          </div>
-        </div>
-      </section>)}
-      <section id="reflection" className="scene reflection" data-current={active === "reflection" || undefined} aria-labelledby="reflection-title">
-        <div className="layout">
-          <div className="copy">
-            <p className="eyebrow">CLOSING REFLECTION</p>
-            <h2 id="reflection-title">Here’s to greater <em>possibilities.</em></h2>
-            <p className="tagline">2026 was a year of growth, purpose, love and impact.</p>
-            <p>I expanded my knowledge, strengthened my faith, embraced leadership and celebrated the beautiful moments of life.</p>
-            <p>I’m grateful for how far I’ve come and excited about who I’m becoming. Here’s to 2027!</p>
-            <a className="action" href="#intro">Return to the beginning</a>
-          </div>
-          <Sculpture />
-        </div>
-      </section>
-    </main>
-  </>
+
+    <article key={scene.id} className="frame" data-photo={scene.photo || undefined} data-stat={scene.value !== undefined || undefined}
+      style={{ '--direction': direction, '--beat': scene.beat } as CSSProperties}>
+      <div className="art" aria-hidden="true"><i /><i /><i /></div>
+      {scene.photo && <figure className="portrait"><img src={convocation} width="960" height="1280" alt="My convocation portrait in Poznań, wearing my graduation cap and gown" /><figcaption>My convocation · Poznań, Poland</figcaption></figure>}
+      <div className="copy">
+        {scene.kicker && <p className="kicker">{scene.kicker}</p>}
+        {scene.value !== undefined && <Counter value={scene.value} decimals={scene.decimals} />}
+        <h1><span>{scene.value !== undefined && <span className="sr-only">{scene.value.toFixed(scene.decimals ?? 0)} </span>}{scene.title}</span></h1>
+        {scene.body && <p className="body">{scene.body}</p>}
+      </div>
+    </article>
+
+    <div className="controls">
+      <button type="button" disabled={index === 0} aria-label="Previous scene" onClick={() => move(-1)}>‹</button>
+      {index === 0 && <span>Tap or swipe to begin</span>}
+      {index === last && <button type="button" className="replay" onClick={() => move(1)}>Replay</button>}
+      <button type="button" aria-label={index === last ? 'Replay story' : 'Next scene'} onClick={() => move(1)}>›</button>
+    </div>
+    <p className="sr-only" role="status">{scene.label}. Scene {index + 1} of {scenes.length}. {scene.value?.toFixed(scene.decimals ?? 0)} {scene.title}</p>
+  </main>
 }
