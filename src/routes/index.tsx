@@ -35,7 +35,18 @@ const photoByName = new Map(Object.entries(photos).map(([path, url]) => [
   path.split('/').at(-1)!.replace(/\.[^.]+$/, ''), url,
 ]))
 
+const thumbnails = import.meta.glob<string>('../assets/preview/*.jpg', {
+  eager: true, import: 'default', query: '?url',
+})
+const photoPreview = (name: string) => thumbnails['../assets/preview/' + name + '.jpg'] ?? photoByName.get(name)
+const openingPhotos = ['convocation', 'anniversary', 'florence'].filter(name => photoByName.has(name))
+
+function photoName(scene: typeof scenes[number]) {
+  return scene.act === 'academic' ? (scene.photo ? 'convocation' : '') : scene.id
+}
+
 const photoDescriptions: Record<string, string> = {
+  convocation: 'My convocation portrait in Poznań, wearing my graduation cap and gown',
   anniversary: 'My husband and I in blue and gold traditional attire',
   birthday: 'A portrait of me in a turquoise gown and coral beads',
   travel: 'Posing by the waterfront in Gdańsk',
@@ -60,9 +71,13 @@ function Review() {
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null)
   const { index, direction } = position
   const scene = scenes[index]
-  const photo = scene.act === 'academic'
-    ? (scene.photo ? photoByName.get('convocation') : undefined)
-    : photoByName.get(scene.id)
+  const name = photoName(scene)
+  const photo = photoPreview(name)
+  const collage = index === 0 && openingPhotos.length > 0
+  const [viewing, setViewing] = useState<string | null>(null)
+  const viewer = useRef<HTMLDialogElement>(null)
+  const pendingTap = useRef<number | undefined>(undefined)
+  const tappedPhoto = useRef<string | null>(null)
   const [mobile, setMobile] = useState(false)
   const [paused, setPaused] = useState(false)
   const [holding, setHolding] = useState(false)
@@ -71,7 +86,53 @@ function Review() {
   const timer = useRef<Animation | null>(null)
   const fraction = scene.beat / acts[scene.chapter].moments.length
   const nextFraction = (scene.beat + 1) / acts[scene.chapter].moments.length
-  const duration = readingTime(scene, Boolean(photo))
+  const duration = readingTime(scene, Boolean(photo || collage))
+
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData) return
+    const next = scenes.slice(index + 1).map(photoName).map(photoPreview).filter((url): url is string => Boolean(url)).slice(0, 2)
+    const preload = window.setTimeout(() => {
+      for (const src of next) {
+        const preview = new Image()
+        preview.fetchPriority = 'low'
+        preview.src = src
+      }
+    }, 160)
+    return () => window.clearTimeout(preload)
+  }, [index])
+
+  useEffect(() => () => {
+    window.clearTimeout(pendingTap.current)
+    tappedPhoto.current = null
+  }, [index])
+
+  useEffect(() => {
+    if (viewing && viewer.current && !viewer.current.open) viewer.current.showModal()
+  }, [viewing])
+
+  function photoClick(photoId: string, keyboard: boolean) {
+    if (keyboard || tappedPhoto.current === photoId) {
+      window.clearTimeout(pendingTap.current)
+      tappedPhoto.current = null
+      setViewing(photoId)
+      return
+    }
+    window.clearTimeout(pendingTap.current)
+    tappedPhoto.current = photoId
+    pendingTap.current = window.setTimeout(() => {
+      tappedPhoto.current = null
+      if (mobile) setPaused(true)
+    }, 350)
+  }
+
+  function photoButton(photoId: string, preview: string, description: string) {
+    return <button className="photo-control" type="button" aria-label={'View full-screen: ' + description}
+      title="Double-tap or double-click to view full-screen"
+      onClick={event => photoClick(photoId, event.detail === 0)}>
+      <img src={preview} alt={description} decoding="async" fetchPriority={collage ? 'auto' : 'high'} />
+    </button>
+  }
 
   useEffect(() => {
     const query = matchMedia(mobilePlayback)
@@ -113,9 +174,9 @@ function Review() {
   useEffect(() => {
     const animation = timer.current
     if (!animation || animation.playState === 'finished') return
-    if (paused || holding || hidden) animation.pause()
+    if (paused || holding || hidden || viewing) animation.pause()
     else animation.play()
-  }, [mobile, index, duration, paused, holding, hidden])
+  }, [mobile, index, duration, paused, holding, hidden, viewing])
 
   function move(step: number) {
     setPosition(current => {
@@ -155,7 +216,7 @@ function Review() {
     }
   }
 
-  return <main className="story" data-act={scene.act} tabIndex={0} aria-label="2026 Year in Review"
+  return <><main className="story" data-act={scene.act} tabIndex={0} aria-label="2026 Year in Review"
     onKeyDown={onKey} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
     onPointerDownCapture={event => { if (mobile && event.isPrimary) setHolding(true) }}
     onPointerUpCapture={event => { if (event.isPrimary) setHolding(false) }}
@@ -172,15 +233,16 @@ function Review() {
       <div className="chapter-label"><span>{scene.label}</span><span>{index + 1} / {scenes.length}</span><MusicControl /></div>
     </header>
 
-    <article key={scene.id} className="frame" data-photo={Boolean(photo) || undefined} data-wide-photo={Boolean(photo && (scene.id === "programmes" || scene.id === "2027")) || undefined} data-stat={scene.value !== undefined || undefined} data-long-title={scene.title.length >= 28 || undefined}
+    <article key={scene.id} className="frame" data-photo={Boolean(photo || collage) || undefined} data-collage={collage || undefined} data-wide-photo={Boolean(photo && (scene.id === "programmes" || scene.id === "2027")) || undefined} data-stat={scene.value !== undefined || undefined} data-long-title={scene.title.length >= 28 || undefined}
       style={{ '--direction': direction, '--beat': scene.beat } as CSSProperties}>
       <div className="art" aria-hidden="true"><i /><i /><i /></div>
       {photo && <figure className="portrait">
-        <button className="photo-control" type="button" aria-disabled={!mobile} tabIndex={mobile ? 0 : -1} aria-label={mobile ? (paused ? 'Resume story playback' : 'Pause story playback to view photo') : undefined} onClick={() => { if (mobile) setPaused(value => !value) }}>
-          <img src={photo} alt={scene.photo ? 'My convocation portrait in Poznań, wearing my graduation cap and gown' : photoDescriptions[scene.id] ?? scene.title} decoding="async" />
-        </button>
+        {photoButton(name, photo, photoDescriptions[name] ?? scene.title)}
         {scene.photo && <figcaption>My convocation · Poznań, Poland</figcaption>}
       </figure>}
+      {collage && <div className="opening-collage" aria-label="Photos from the year">
+        {openingPhotos.map(photoId => <div key={photoId}>{photoButton(photoId, photoPreview(photoId)!, photoDescriptions[photoId])}</div>)}
+      </div>}
       <div className="copy">
         {scene.kicker && <p className="kicker">{scene.kicker}</p>}
         {scene.value !== undefined && <Counter value={scene.value} decimals={scene.decimals} />}
@@ -201,4 +263,12 @@ function Review() {
     </div>
     <p className="sr-only" role="status">{scene.label}. Scene {index + 1} of {scenes.length}. {scene.value?.toFixed(scene.decimals ?? 0)} {scene.title}</p>
   </main>
+  <dialog className="photo-viewer" ref={viewer} aria-label="Full-screen photo"
+    onClose={() => setViewing(null)} onClick={event => {
+      if (event.target === event.currentTarget) event.currentTarget.close()
+    }}>
+    <button type="button" aria-label="Close full-screen photo" onClick={() => viewer.current?.close()}>×</button>
+    {viewing && <img src={photoByName.get(viewing)} alt={photoDescriptions[viewing] ?? scene.title}
+      decoding="async" style={{ backgroundImage: 'url("' + photoPreview(viewing) + '")' }} />}
+  </dialog></>
 }

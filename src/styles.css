@@ -228,3 +228,82 @@ button:focus-visible,.story:focus-visible{outline:2px solid var(--accent);outlin
   height: 44px;
   padding: 0;
 }
+.photo-control { cursor: zoom-in; touch-action: manipulation; }
+.opening-collage {
+  position: relative;
+  grid-area: 1 / 1;
+  place-self: center;
+  width: min(89%, 420px);
+  height: min(51dvh, 430px);
+  z-index: 1;
+}
+.opening-collage > div {
+  position: absolute;
+  width: 44%;
+  height: 70%;
+  top: 15%;
+  left: 28%;
+  transform: rotate(-11deg);
+}
+.opening-collage > div:first-child { left: 3%; top: 18%; transform: rotate(-12deg); }
+.opening-collage > div:nth-child(2) { z-index: 1; transform: rotate(3deg); }
+.opening-collage > div:nth-child(3) { left: 52%; top: 20%; transform: rotate(13deg); }
+.opening-collage .photo-control, .opening-collage img {
+  width: 100%;
+  height: 100%;
+  border-radius: .85rem;
+}
+.opening-collage img {
+  object-fit: cover;
+  object-position: 50% 58%;
+  border: 2px solid var(--accent);
+  box-shadow: 0 10px 20px #10091a80;
+}
+.frame[data-collage] .art { grid-area: 1 / 1; opacity: .35; }
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: max(3rem, env(safe-area-inset-top)) clamp(.4rem, 2vw, 1.5rem) max(.5rem, env(safe-area-inset-bottom));
+  border: 0;
+  color: white;
+  background: #100d16;
+}
+.photo-viewer[open] { display: grid; place-items: center; }
+.photo-viewer::backdrop { background: #100d16; }
+.photo-viewer img { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: center / contain no-repeat; pointer-events: none; }
+.photo-viewer button {
+  position: absolute;
+  top: max(.35rem, env(safe-area-inset-top));
+  right: max(.5rem, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  background: #20172c;
+  color: white;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+@media (min-width: 760px) {
+  .frame h1 {
+    font-size: clamp(2.35rem, 5.7vw, 7.4rem);
+    line-height: 1.04;
+    letter-spacing: -.055em;
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+  .frame[data-long-title] h1 { font-size: clamp(2.25rem, 5.1vw, 6.3rem); }
+  .frame[data-stat] h1, .frame[data-photo]:not([data-collage]) h1 { font-size: clamp(2rem, 4.3vw, 5rem); }
+  .body { line-height: 1.55; margin-block-start: .95rem; }
+  .kicker { line-height: 1.4; margin-block-end: .65rem; }
+  .opening-collage, .frame[data-collage] .art { grid-area: 1 / 2; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .frame h1 { font-size: clamp(1.7rem, 7vmin, 3rem); }
+  .opening-collage { grid-area: 1 / 2; }
+}
