@@ -83,3 +83,75 @@ button:focus-visible,.story:focus-visible{outline:2px solid var(--accent);outlin
   .portrait{grid-area:1 / 2;width:min(23vw,12rem);max-height:63dvh;align-self:center}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.photo-control {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.photo-control[aria-disabled=true] {
+  pointer-events: none;
+}
+.photo-control img {
+  display: block;
+}
+.controls .playback {
+  display: inline-flex;
+  justify-content: center;
+  gap: .45rem;
+  padding-inline: .9rem;
+  border-radius: 999px;
+  font-size: .875rem;
+}
+@media (max-width: 759px), (orientation: landscape) and (max-height: 479px) and (pointer: coarse) {
+  .story {
+    --gutter: clamp(1rem, 5.4vw, 1.65rem);
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+  }
+  .frame:not([data-photo]) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: 0 0 clamp(.8rem, 6dvh, 3.75rem);
+  }
+  .frame:not([data-photo]) .copy {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+  .frame:not([data-photo]) .art {
+    position: absolute;
+    grid-area: 1 / 1;
+    right: -12%;
+    top: 2%;
+    width: min(70vw, 37dvh, 18rem);
+    opacity: .32;
+  }
+  .frame h1 {
+    font-size: clamp(2.15rem, min(11.4vw, 10.5dvh), 4.55rem);
+    line-height: 1.01;
+    letter-spacing: -.06em;
+    overflow-wrap: normal;
+    hyphens: auto;
+  }
+  .frame[data-long-title] h1, .frame[data-stat] h1 {
+    font-size: clamp(1.85rem, min(9.1vw, 8.25dvh), 3.65rem);
+  }
+  .frame[data-photo] h1 {
+    font-size: clamp(1.65rem, min(8.4vw, 7.5dvh), 3.25rem);
+  }
+  .body {
+    font-size: clamp(.98rem, 4.15vw, 1.18rem);
+    line-height: 1.48;
+    margin-top: clamp(.5rem, 1.4dvh, .9rem);
+  }
+  .kicker {
+    line-height: 1.35;
+    margin-bottom: .55rem;
+  }
+  .photo-control {
+    cursor: pointer;
+    border-radius: 8rem 8rem .7rem .7rem;
+  }
+}
