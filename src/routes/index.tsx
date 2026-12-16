@@ -27,7 +27,7 @@ function Counter({ value, decimals = 0 }: { value: number; decimals?: number }) 
 }
 
 const last = scenes.length - 1
-const mobilePlayback = '(max-width: 759px), (orientation: landscape) and (max-height: 479px) and (pointer: coarse)'
+const mobileControls = '(max-width: 759px), (orientation: landscape) and (max-height: 479px) and (pointer: coarse)'
 const photos = import.meta.glob<string>('../assets/*.{jpg,jpeg,png,webp,avif}', {
   eager: true, import: 'default', query: '?url',
 })
@@ -122,7 +122,6 @@ function Review() {
     tappedPhoto.current = photoId
     pendingTap.current = window.setTimeout(() => {
       tappedPhoto.current = null
-      if (mobile) setPaused(true)
     }, 350)
   }
 
@@ -135,26 +134,21 @@ function Review() {
   }
 
   useEffect(() => {
-    const query = matchMedia(mobilePlayback)
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const query = matchMedia(mobileControls)
     const syncViewport = () => setMobile(query.matches)
     const syncVisibility = () => setHidden(document.hidden)
-    const syncMotion = () => setPaused(motion.matches)
     syncViewport()
     syncVisibility()
-    syncMotion()
     query.addEventListener('change', syncViewport)
-    motion.addEventListener('change', syncMotion)
     document.addEventListener('visibilitychange', syncVisibility)
     return () => {
       query.removeEventListener('change', syncViewport)
-      motion.removeEventListener('change', syncMotion)
       document.removeEventListener('visibilitychange', syncVisibility)
     }
   }, [])
 
   useEffect(() => {
-    if (!mobile || !progress.current) return
+    if (index === last || !progress.current) return
     const animation = progress.current.animate(
       [{ transform: 'scaleX(' + fraction + ')' }, { transform: 'scaleX(' + nextFraction + ')' }],
       { duration, fill: 'both' },
@@ -162,21 +156,20 @@ function Review() {
     animation.pause()
     timer.current = animation
     animation.onfinish = () => {
-      if (index === last) return
       setPosition(current => current.index === index ? { index: index + 1, direction: 1 } : current)
     }
     return () => {
       animation.cancel()
       timer.current = null
     }
-  }, [mobile, index, fraction, nextFraction, duration])
+  }, [index, fraction, nextFraction, duration])
 
   useEffect(() => {
     const animation = timer.current
     if (!animation || animation.playState === 'finished') return
     if (paused || holding || hidden || viewing) animation.pause()
     else animation.play()
-  }, [mobile, index, duration, paused, holding, hidden, viewing])
+  }, [index, duration, paused, holding, hidden, viewing])
 
   function move(step: number) {
     setPosition(current => {
@@ -186,7 +179,8 @@ function Review() {
   }
 
   function onKey(event: KeyboardEvent<HTMLElement>) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLButtonElement) return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.key === ' ' && event.target instanceof HTMLButtonElement) return
     if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(event.key)) {
       event.preventDefault()
       move(1)
@@ -218,7 +212,7 @@ function Review() {
 
   return <><main className="story" data-act={scene.act} tabIndex={0} aria-label="2026 Year in Review"
     onKeyDown={onKey} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
-    onPointerDownCapture={event => { if (mobile && event.isPrimary) setHolding(true) }}
+    onPointerDownCapture={event => { if (event.isPrimary && !(event.target as Element).closest('.music')) setHolding(true) }}
     onPointerUpCapture={event => { if (event.isPrimary) setHolding(false) }}
     onLostPointerCapture={() => setHolding(false)}
     onPointerLeave={() => setHolding(false)}
@@ -227,7 +221,7 @@ function Review() {
       <div className="progress" aria-hidden="true">
         {acts.map((act, chapter) => {
           const fraction = chapter < scene.chapter ? 1 : chapter === scene.chapter ? (scene.beat + 1) / act.moments.length : 0
-          return <span key={act.id} style={{ '--fill': fraction } as CSSProperties}><i key={mobile && chapter === scene.chapter ? scene.id : act.id} ref={chapter === scene.chapter ? progress : undefined} /></span>
+          return <span key={act.id} style={{ '--fill': fraction } as CSSProperties}><i key={chapter === scene.chapter ? scene.id : act.id} ref={chapter === scene.chapter ? progress : undefined} /></span>
         })}
       </div>
       <div className="chapter-label"><span>{scene.label}</span><span>{index + 1} / {scenes.length}</span><MusicControl /></div>
