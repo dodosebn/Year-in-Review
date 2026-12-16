@@ -220,3 +220,11 @@ button:focus-visible,.story:focus-visible{outline:2px solid var(--accent);outlin
   .frame[data-wide-photo] .portrait { width: min(100%, 24rem); }
   .frame[data-wide-photo] img { max-height: 39dvh; }
 }
+
+.music button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}

@@ -36,6 +36,8 @@ const photoByName = new Map(Object.entries(photos).map(([path, url]) => [
 ]))
 
 const photoDescriptions: Record<string, string> = {
+  anniversary: 'My husband and I in blue and gold traditional attire',
+  birthday: 'A portrait of me in a turquoise gown and coral beads',
   travel: 'Posing by the waterfront in Gdańsk',
   gdansk: 'Smiling beside a ship on the Gdańsk waterfront',
   wroclaw: 'Standing outside the yellow railway station in Wrocław',
