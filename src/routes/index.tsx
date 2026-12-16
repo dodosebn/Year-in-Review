@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { acts, scenes } from '../scenes'
+import { MusicControl } from '../MusicControl'
  
 
 export const Route = createFileRoute('/')({ component: Review })
@@ -34,9 +35,22 @@ const photoByName = new Map(Object.entries(photos).map(([path, url]) => [
   path.split('/').at(-1)!.replace(/\.[^.]+$/, ''), url,
 ]))
 
+const photoDescriptions: Record<string, string> = {
+  travel: 'Posing by the waterfront in Gdańsk',
+  gdansk: 'Smiling beside a ship on the Gdańsk waterfront',
+  wroclaw: 'Standing outside the yellow railway station in Wrocław',
+  florence: 'Standing at an overlook above Florence',
+  programmes: 'Unfailing Love Church Women’s Health and Wellness Day poster',
+  'his-birthday': 'My husband enjoying dinner at a restaurant',
+  faith: 'Smiling in front of a church and statue',
+  gratitude: 'A black-and-white portrait of me smiling',
+  '2027': 'Jumping with joy above the Florence skyline',
+}
+
+
 function readingTime(scene: typeof scenes[number], hasPhoto: boolean) {
   const words = [scene.title, scene.kicker, scene.body].filter(Boolean).join(' ').split(/\s+/).length
-  return Math.max(hasPhoto ? 10_000 : 6_000, 2_800 + words * 350)
+  return Math.max(hasPhoto ? 11_000 : 6_000, 2_400 + words * 390)
 }
 
 function Review() {
@@ -153,15 +167,15 @@ function Review() {
           return <span key={act.id} style={{ '--fill': fraction } as CSSProperties}><i key={mobile && chapter === scene.chapter ? scene.id : act.id} ref={chapter === scene.chapter ? progress : undefined} /></span>
         })}
       </div>
-      <div className="chapter-label"><span>{scene.label}</span><span>{index + 1} / {scenes.length}</span></div>
+      <div className="chapter-label"><span>{scene.label}</span><span>{index + 1} / {scenes.length}</span><MusicControl /></div>
     </header>
 
-    <article key={scene.id} className="frame" data-photo={Boolean(photo) || undefined} data-stat={scene.value !== undefined || undefined} data-long-title={scene.title.length >= 28 || undefined}
+    <article key={scene.id} className="frame" data-photo={Boolean(photo) || undefined} data-wide-photo={Boolean(photo && (scene.id === "programmes" || scene.id === "2027")) || undefined} data-stat={scene.value !== undefined || undefined} data-long-title={scene.title.length >= 28 || undefined}
       style={{ '--direction': direction, '--beat': scene.beat } as CSSProperties}>
       <div className="art" aria-hidden="true"><i /><i /><i /></div>
       {photo && <figure className="portrait">
         <button className="photo-control" type="button" aria-disabled={!mobile} tabIndex={mobile ? 0 : -1} aria-label={mobile ? (paused ? 'Resume story playback' : 'Pause story playback to view photo') : undefined} onClick={() => { if (mobile) setPaused(value => !value) }}>
-          <img src={photo} alt={scene.photo ? 'My convocation portrait in Poznań, wearing my graduation cap and gown' : scene.title} />
+          <img src={photo} alt={scene.photo ? 'My convocation portrait in Poznań, wearing my graduation cap and gown' : photoDescriptions[scene.id] ?? scene.title} decoding="async" />
         </button>
         {scene.photo && <figcaption>My convocation · Poznań, Poland</figcaption>}
       </figure>}

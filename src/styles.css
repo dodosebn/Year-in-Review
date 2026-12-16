@@ -155,3 +155,68 @@ button:focus-visible,.story:focus-visible{outline:2px solid var(--accent);outlin
     border-radius: 8rem 8rem .7rem .7rem;
   }
 }
+
+.chapter-label {
+  align-items: center;
+}
+.chapter-label span:first-child {
+  flex: 1;
+}
+.chapter-label > span:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.music {
+  position: relative;
+  flex: none;
+}
+.music button {
+  min-height: 44px;
+  padding: .35rem .6rem;
+  border: 1px solid #fff5;
+  border-radius: 999px;
+  color: inherit;
+  background: var(--bg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.music .music-error {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + .3rem);
+  right: 0;
+}
+.frame[data-wide-photo] .portrait {
+  width: min(100%, 33rem);
+  height: auto;
+  max-height: 100%;
+  align-self: center;
+}
+.frame[data-wide-photo] .photo-control img {
+  width: 100%;
+  height: auto;
+  max-height: 48dvh;
+  object-fit: contain;
+  border: 0;
+  border-radius: .6rem;
+}
+.frame[data-photo][data-stat] .copy {
+  grid-row: 2;
+  align-self: start;
+}
+.frame[data-photo][data-stat] .number {
+  font-size: clamp(3rem, 12dvh, 7rem);
+}
+@media (min-width: 760px) and (min-height: 480px), (orientation: landscape) and (max-height: 480px) {
+  .frame[data-photo][data-stat] .copy {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+}
+@media (max-width: 759px) {
+  .chapter-label { gap: .5rem; }
+  .frame:not([data-photo]) { padding-bottom: clamp(1.7rem, 9dvh, 5rem); }
+  .frame[data-photo] { padding-bottom: clamp(.7rem, 2.5dvh, 1.6rem); }
+  .frame[data-wide-photo] .portrait { width: min(100%, 24rem); }
+  .frame[data-wide-photo] img { max-height: 39dvh; }
+}

@@ -40,6 +40,12 @@ export const acts = [
     { id: 'faith', title: 'Closer to God', body: 'I deepened my relationship with God and grew spiritually.' },
     { id: 'his-birthday', title: 'His day, in grand style', body: 'I celebrated my husband’s birthday in grand style.' },
     { id: 'beach', title: 'A day at the beach', body: 'I made beautiful memories at the beach with my husband.' },
+
+    { id: 'travel', title: '4 cities across 3 countries', body: 'I made time to travel, from two cities in Poland to Italy and Austria.', kicker: '2026 travel highlight' },
+    { id: 'gdansk', title: 'Gdańsk, Poland', kicker: 'May', body: 'A moment by the waterfront.' },
+    { id: 'wroclaw', title: 'Wrocław, Poland', kicker: 'August' },
+    { id: 'florence', title: 'Florence, Italy', kicker: 'September', body: 'Taking in the city from above.' },
+    { id: 'vienna', title: 'Vienna, Austria', kicker: 'September' },
     { id: 'wishlist', title: 'Every item checked off', body: 'I fulfilled every item on my annual wishlist.' },
     { id: 'books', title: 'Books beyond work and study', value: 6, body: 'I made time to read for pleasure.' },
     { id: 'series', title: 'TV series I made time for', value: 1 },
