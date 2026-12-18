@@ -6,7 +6,7 @@
 
 **A Year of Becoming** is an immersive, AI-assisted Year in Review web application inspired by the interactive storytelling experience of Spotify Wrapped.
 
-Through 32 interactive scenes, the application brings my 2026 journey to life, celebrating academic excellence, professional growth, leadership, faith, love, travel and personal milestones.
+Through 32 interactive scenes, the application brings my Aunty's 2026 journey to life, celebrating her academic excellence, professional growth, leadership, faith, love, travel and personal milestones.
 
 Rather than presenting memories through a conventional webpage, the application combines motion, expressive typography, personal photography and music to create an engaging digital storytelling experience.
 
@@ -60,7 +60,7 @@ The personal narrative, photographs, design direction and functional requirement
 
 Created for the **Handshake AI Skills Studio — Build a Year in Review App Challenge 2026**.
 
-## Author
+## MY Aunty
 
 **Florence Anthony Egwu**
 
@@ -71,7 +71,7 @@ Backend Software Engineer | M.Sc. Biotechnology
 
 ---
 
-*It is not simply a reflection of what I achieved in 2026, but a celebration of who I am becoming.*
+*It is not simply a reflection of what she achieved in 2026, but a celebration of who she's becoming.*
 
 ## Soundtrack
 
