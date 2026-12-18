@@ -25,7 +25,7 @@ Experience the application: [A Year of Becoming](https://a-year-of-becoming-2026
 - **Responsive design:** Optimised storytelling experience across mobile and desktop devices.
 - **Adaptive layouts:** Content-driven presentation that accommodates scenes with or without photographs.
 
-## A Glimpse into My 2026
+## A Glimpse into Her 2026
 
 | Category | Highlights |
 |---|---|
